@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset='utf-8'/>
+  <title>Online Result System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Online Result System</h1>
+
+    <section class="card">
+      <h2>Student - View Result</h2>
+      <form id="studentForm" onsubmit="fetchResult(); return false;">
+        <label>Roll No</label>
+        <input id="rollNo" required />
+        <button type="submit">View Result</button>
+      </form>
+      <div id="resultArea"></div>
+    </section>
+
+    <section class="card">
+      <h2>Admin - Quick Actions</h2>
+      <button onclick="openAdminPanel()">Open Admin Panel (separate page)</button>
+    </section>
+
+    <footer>Demo project · Java Spring Boot + H2</footer>
+  </div>
+
+<script>
+async function fetchResult(){
+  const roll = document.getElementById('rollNo').value.trim();
+  if(!roll) return;
+  const res = await fetch('/api/student/result/' + encodeURIComponent(roll));
+  if(!res.ok){ document.getElementById('resultArea').innerText = 'Error fetching'; return; }
+  const data = await res.json();
+  if(data.length === 0){ document.getElementById('resultArea').innerHTML = '<p>No results found for ' + roll + '</p>'; return; }
+
+  let total = 0;
+  let html = '<table><tr><th>Subject</th><th>Marks</th></tr>';
+  data.forEach(r=>{
+    html += `<tr><td>${r.subject}</td><td>${r.marks}</td></tr>`;
+    total += (r.marks || 0);
+  });
+  const avg = (total / data.length).toFixed(2);
+  html += `</table><p>Total: ${total} | Subjects: ${data.length} | Average: ${avg}%</p>`;
+  document.getElementById('resultArea').innerHTML = html;
+}
+
+function openAdminPanel(){
+  window.location.href = '/admin.html';
+}
+</script>
+</body>
+</html>

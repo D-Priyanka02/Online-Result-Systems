@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset='utf-8'/>
+  <title>Admin Panel - Online Result System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Panel</h1>
+
+    <section class="card">
+      <h2>Login</h2>
+      <form id="loginForm" onsubmit="adminLogin(); return false;">
+        <label>Username</label><input id="auser" value="admin" />
+        <label>Password</label><input id="apass" value="admin123" type="password" />
+        <button type="submit">Login</button>
+      </form>
+      <div id="loginMsg"></div>
+    </section>
+
+    <section id="adminActions" style="display:none;">
+      <div class="card">
+        <h2>Add Student</h2>
+        <form onsubmit="addStudent(); return false;">
+          <label>Roll No</label><input id="s_roll" required />
+          <label>Name</label><input id="s_name" required />
+          <label>DOB (YYYY-MM-DD)</label><input id="s_dob" required />
+          <label>Course</label><input id="s_course" required />
+          <button type="submit">Add Student</button>
+        </form>
+        <div id="addStudentMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Add Result</h2>
+        <form onsubmit="addResult(); return false;">
+          <label>Roll No</label><input id="r_roll" required />
+          <label>Subject</label><input id="r_sub" required />
+          <label>Marks</label><input id="r_marks" type="number" required />
+          <button type="submit">Add Result</button>
+        </form>
+        <div id="addResultMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>All Students</h2>
+        <button onclick="loadStudents()">Refresh</button>
+        <div id="studentsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>All Results</h2>
+        <button onclick="loadResults()">Refresh</button>
+        <div id="resultsList"></div>
+      </div>
+    </section>
+
+    <footer>Demo admin panel</footer>
+  </div>
+
+<script>
+async function adminLogin(){
+  const u = document.getElementById('auser').value;
+  const p = document.getElementById('apass').value;
+  const params = new URLSearchParams();
+  params.append('username', u);
+  params.append('password', p);
+
+  const res = await fetch('/api/admin/login', { method: 'POST', body: params });
+  const text = await res.text();
+  if(text === 'SUCCESS'){
+    document.getElementById('loginMsg').innerText = 'Login success';
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('adminActions').style.display='block';
+    loadStudents(); loadResults();
+  } else {
+    document.getElementById('loginMsg').innerText = 'Login failed';
+  }
+}
+
+async function addStudent(){
+  const payload = {
+    rollNo: document.getElementById('s_roll').value,
+    name: document.getElementById('s_name').value,
+    dob: document.getElementById('s_dob').value,
+    course: document.getElementById('s_course').value
+  };
+  const res = await fetch('/api/admin/addStudent', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  document.getElementById('addStudentMsg').innerText = 'Added: ' + data.rollNo;
+  loadStudents();
+}
+
+async function addResult(){
+  const payload = {
+    rollNo: document.getElementById('r_roll').value,
+    subject: document.getElementById('r_sub').value,
+    marks: parseInt(document.getElementById('r_marks').value, 10)
+  };
+  const res = await fetch('/api/admin/addResult', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  document.getElementById('addResultMsg').innerText = 'Result saved (id=' + data.id + ')';
+  loadResults();
+}
+
+async function loadStudents(){
+  const res = await fetch('/api/admin/students');
+  const data = await res.json();
+  let html = '<table><tr><th>Roll</th><th>Name</th><th>DOB</th><th>Course</th></tr>';
+  data.forEach(s=>{
+    html += `<tr><td>${s.rollNo}</td><td>${s.name}</td><td>${s.dob}</td><td>${s.course}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('studentsList').innerHTML = html;
+}
+
+async function loadResults(){
+  const res = await fetch('/api/admin/results');
+  const data = await res.json();
+  let html = '<table><tr><th>ID</th><th>Roll</th><th>Subject</th><th>Marks</th></tr>';
+  data.forEach(r=>{
+    html += `<tr><td>${r.id}</td><td>${r.rollNo}</td><td>${r.subject}</td><td>${r.marks}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('resultsList').innerHTML = html;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+com\resultmanagement\model\Student.class
+com\resultmanagement\model\Admin.class
+com\resultmanagement\repository\ResultRepository.class
+com\resultmanagement\repository\StudentRepository.class
+com\resultmanagement\ResultManagementApplication.class
+com\resultmanagement\controller\AdminController.class
+com\resultmanagement\controller\StudentController.class
+com\resultmanagement\model\Result.class
+com\resultmanagement\repository\AdminRepository.class
